@@ -41,7 +41,8 @@ import barocorr as bc
 
 h = bc.read_series("well.csv", sep=";")                        # time;value (m); factor=bc.BAR_TO_M for bar
 h = bc.clean_series(h, valid_range=(380, 383.5), spike_tol=0.05)
-p = bc.read_meteoswiss("ogd-smn_gve_t_recent.csv") * bc.HPA_TO_M   # station pressure, hPa -> m of water
+p = bc.fetch_meteoswiss("GVE", start="2025-11-01") * bc.HPA_TO_M  # download station pressure (cached), hPa -> m
+# or from a file you downloaded: bc.read_meteoswiss("ogd-smn_gve_t_recent.csv")
 
 res = bc.fit_brf(h, p, K="auto",                                 # lag window chosen from the data
                  calib=[("2026-01-01", "2026-01-27"), ("2026-03-12", "2026-10-31")],  # undisturbed periods
@@ -50,13 +51,29 @@ print(res.summary())                 # BE at selected lags, window, plateau time
 h_corr = bc.correct(h, p, res)       # corrected levels at the original time stamps
 ```
 
+### Swiss pressure data, downloaded automatically
+
+`fetch_meteoswiss(station, start, end, param="prestas0")` downloads SwissMetNet data from
+MeteoSwiss Open Government Data (`data.geo.admin.ch`): it reads the station's STAC catalogue entry to
+find the decade, "recent" and "now" files, downloads only those covering the period, joins them and
+caches them in `~/.cache/barocorr` (or `$BAROCORR_CACHE`). `nearest_station(lat, lon,
+elevation_m=...)` lists the closest stations with a barometer:
+
+```python
+bc.nearest_station(46.23, 6.08, elevation_m=430)     # -> GVE Genève/Cointrin, ~4 km, barometer 412 m
+p = bc.fetch_meteoswiss("GVE", start="2025-11-01", end="2026-12-20")    # 10-min QFE, hPa, UTC
+```
+
+Please credit MeteoSwiss when you use these data (the returned series carries `p.attrs["attribution"]`).
+
 Command line:
 
 ```bash
-barocorr --well well.csv --well-sep ";" --baro ogd-smn_gve_t_recent.csv \
+barocorr --well well.csv --well-sep ";" --baro-station GVE \
          --calib 2026-01-01/2026-01-27 --calib 2026-03-12/2026-10-31 \
          --out corrected.csv --brf-out brf.csv --plot brf.png
 ```
+(`--baro-station GVE` downloads the pressure for the well's period; use `--baro file.csv` for a local file.)
 
 ## Tutorials (`notebooks/`)
 

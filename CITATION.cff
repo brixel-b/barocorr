@@ -4,7 +4,7 @@ title: "barocorr: barometric correction of groundwater levels with a site-specif
 authors:
   - family-names: Brixel
     given-names: Bernard
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-22
 license: MIT
 repository-code: "https://github.com/brixel-b/barocorr"

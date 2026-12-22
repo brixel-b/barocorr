@@ -52,7 +52,8 @@ Minimal use
 -----------
 >>> import barocorr as bc
 >>> h = bc.read_series('well.csv', time_col='time', value_col='value', sep=';')
->>> p = bc.read_meteoswiss('ogd-smn_gve_t_recent.csv')          # hPa
+>>> p = bc.read_meteoswiss('ogd-smn_gve_t_recent.csv')          # hPa (local file), or
+>>> p = bc.fetch_meteoswiss('GVE', start='2025-11-01')            # download (cached)
 >>> res = bc.fit_brf(h, p * bc.HPA_TO_M, K='auto',
 ...                  calib=[('2026-01-01', '2026-01-26'), ('2026-03-12', '2026-10-30')])
 >>> print(res.summary())
@@ -68,9 +69,10 @@ water by default). Times are handled as UTC.
 """
 from .core import (HPA_TO_M, BAR_TO_M, BRFResult, fit_brf, barometric_component, correct)
 from .io import read_series, read_meteoswiss, clean_series
+from .meteoswiss import fetch_meteoswiss, nearest_station, stations as meteoswiss_stations
 from .plotting import plot_brf, set_style, COLORS
 from . import tides, synthetic
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["HPA_TO_M", "BAR_TO_M", "BRFResult", "fit_brf", "barometric_component", "correct",
-           "read_series", "read_meteoswiss", "clean_series", "plot_brf", "set_style", "COLORS", "tides", "synthetic"]
+           "read_series", "read_meteoswiss", "clean_series", "fetch_meteoswiss", "nearest_station", "meteoswiss_stations", "plot_brf", "set_style", "COLORS", "tides", "synthetic"]
