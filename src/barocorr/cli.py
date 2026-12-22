@@ -7,6 +7,7 @@ import pandas as pd
 
 from .core import HPA_TO_M, fit_brf, correct
 from .io import read_series, read_meteoswiss, clean_series
+from .meteoswiss import fetch_meteoswiss
 from .plotting import plot_brf
 
 def _parse_windows(items):
@@ -27,7 +28,9 @@ def main(argv=None):
                     help="unit factor to metres of water (e.g. 10.1972 for bar)")
     ap.add_argument("--valid", default=None, help="valid range lo:hi (after factor)")
     ap.add_argument("--spike-tol", type=float, default=None, help="spike tolerance (m)")
-    ap.add_argument("--baro", required=True, help="pressure CSV (MeteoSwiss OGD or time,value)")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--baro", help="pressure CSV (MeteoSwiss OGD or time,value)")
+    g.add_argument("--baro-station", help="download pressure from this SwissMetNet station, e.g. GVE")
     ap.add_argument("--baro-format", choices=["meteoswiss", "csv"], default="meteoswiss")
     ap.add_argument("--baro-param", default="prestas0")
     ap.add_argument("--baro-unit", choices=["hPa", "m"], default="hPa")
@@ -48,7 +51,12 @@ def main(argv=None):
         h = clean_series(h, (lo, hi), spike_tol=a.spike_tol)
     elif a.spike_tol:
         h = clean_series(h, spike_tol=a.spike_tol)
-    p = read_meteoswiss(a.baro, a.baro_param) if a.baro_format == "meteoswiss" else read_series(a.baro)
+    if a.baro_station:
+        p = fetch_meteoswiss(a.baro_station, start=h.index[0] - pd.Timedelta(hours=a.K_max_hours + 24),
+                             end=h.index[-1], param=a.baro_param)
+        print(p.attrs.get("attribution", ""))
+    else:
+        p = read_meteoswiss(a.baro, a.baro_param) if a.baro_format == "meteoswiss" else read_series(a.baro)
     if a.baro_unit == "hPa":
         p = p * HPA_TO_M
     step_h = pd.Timedelta(a.freq).total_seconds() / 3600

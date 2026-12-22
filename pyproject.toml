@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "barocorr"
-version = "0.1.0"
+version = "0.2.0"
 description = "Barometric correction of groundwater levels by regression deconvolution, with a site-specific lag window, and tidal diagnostics"
 readme = "README.md"
 license = { text = "MIT" }
