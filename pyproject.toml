@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "barocorr"
+version = "0.1.0"
+description = "Barometric correction of groundwater levels by regression deconvolution, with a site-specific lag window, and tidal diagnostics"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Bernard Brixel" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "matplotlib>=3.7"]
+keywords = ["hydrogeology", "groundwater", "barometric efficiency", "barometric response function", "earth tides", "pumping test"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Hydrology",
+]
+
+[project.optional-dependencies]
+tides = ["pygtide>=0.8"]
+examples = ["pygtide>=0.8", "ttim>=0.6", "jupyter", "nbformat", "nbclient"]
+dev = ["pytest>=7", "nbmake>=1.5", "ruff"]
+
+[project.scripts]
+barocorr = "barocorr.cli:main"
+
+[project.urls]
+Repository = "https://github.com/brixel-b/barocorr"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/barocorr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning"]

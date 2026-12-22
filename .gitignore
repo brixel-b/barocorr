@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+examples/montfleury/work/
+examples/montfleury/figures/
+notebooks/_downloads/
+*.pdf
+notebooks/*.csv
